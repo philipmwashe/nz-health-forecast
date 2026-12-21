@@ -30,12 +30,15 @@ source("R/forecast.R")
 set.seed(2025)
 cohort <- compute_scores(simulate_nz_cohort(2000))
 
-# Main demo patient: 5th highest 10-year CVD risk (informative, not a fluke outlier)
-patient  <- cohort %>% arrange(desc(cvd_10yr)) %>% slice(5)
+# Main demo patient: moderate-high risk (target ~15-25% 10-yr CVD risk), age 55-75
+patient <- cohort %>%
+  filter(age >= 55, age <= 75, cvd_10yr >= 0.12, cvd_10yr <= 0.28) %>%
+  arrange(desc(cvd_10yr)) %>%
+  slice(1)
 
 # Comparison examples for the waffle panel
-low_risk  <- cohort %>% arrange(cvd_10yr) %>% slice(5)
-high_risk <- cohort %>% arrange(desc(cvd_10yr)) %>% slice(5)
+low_risk  <- cohort %>% filter(cvd_10yr >= 0.01, cvd_10yr <= 0.04) %>% slice(1)
+high_risk <- cohort %>% filter(cvd_10yr >= 0.18, cvd_10yr <= 0.30) %>% slice(1)
 
 fc <- forecast_person(patient, n_mc = 500)
 ```

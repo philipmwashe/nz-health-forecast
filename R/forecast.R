@@ -1,19 +1,17 @@
-forecast_person <- function(person, n_mc = 500, horizons = c(1, 5, 10, 20)) {
+forecast_person <- function(person, n_mc = 500, horizons = 1:20) {
   base_mc <- mc_propagate(person, n_mc)
-  results <- list()
-  for (h in horizons) {
-    age_factor <- exp(0.04 * h)
-    cvd_h <- 1 - (1 - base_mc$cvd_10yr)^(h/10 * age_factor)
-    dm_h  <- 1 - (1 - base_mc$dm_risk_10yr)^(h/10 * age_factor)
-    results[[paste0("t", h)]] <- data.frame(
+  results <- lapply(horizons, function(h) {
+    age_factor <- exp(0.02 * h)
+    cvd_h <- 1 - (1 - base_mc$cvd_10yr)^(h / 10 * age_factor)
+    dm_h  <- 1 - (1 - base_mc$dm_risk_10yr)^(h / 10 * age_factor)
+    data.frame(
       horizon = h,
       cvd_med = median(cvd_h), cvd_lo = quantile(cvd_h, .05), cvd_hi = quantile(cvd_h, .95),
       dm_med  = median(dm_h),  dm_lo  = quantile(dm_h, .05),  dm_hi  = quantile(dm_h, .95)
     )
-  }
+  })
   do.call(rbind, results)
 }
-
 plot_radar <- function(person, cohort, title = "Health profile (NZ cohort percentile)") {
   domains <- c("Adiposity (WHtR)","Glycemic (TyG)","Lipid (TC/HDL)",
                "Renal (low eGFR)","Inflammation (CRP)","CVD 10-yr risk",
@@ -58,21 +56,24 @@ plot_forecast_heatmap <- function(fc, title = "Forecast risk trajectory") {
 plot_fan_chart <- function(fc, title = "Forecast with 90% uncertainty band") {
   df <- fc %>%
     select(horizon, cvd_med, cvd_lo, cvd_hi, dm_med, dm_lo, dm_hi) %>%
-    pivot_longer(-horizon, names_to = c("disease",".interval"),
+    pivot_longer(-horizon, names_to = c("disease", ".interval"),
                  names_pattern = "(cvd|dm)_(med|lo|hi)") %>%
     pivot_wider(names_from = .interval, values_from = value) %>%
     mutate(disease = recode(disease, cvd = "Cardiometabolic", dm = "Diabetes"))
+  
   ggplot(df, aes(x = horizon)) +
-    geom_ribbon(aes(ymin = lo, ymax = hi, fill = disease), alpha = 0.25) +
-    geom_line(aes(y = med, color = disease), linewidth = 1.2) +
+    geom_ribbon(aes(ymin = lo, ymax = hi, fill = disease), alpha = 0.22) +
+    geom_line(aes(y = med, color = disease, linetype = disease), linewidth = 1.1) +
     scale_fill_viridis_d(option = "C", end = 0.8) +
     scale_color_viridis_d(option = "C", end = 0.8) +
-    scale_y_continuous(labels = percent, limits = c(0, NA)) +
+    scale_linetype_manual(values = c("Cardiometabolic" = "solid", "Diabetes" = "dashed")) +
+    scale_x_continuous(breaks = c(1, 5, 10, 15, 20)) +
+    scale_y_continuous(labels = percent, limits = c(0, 1)) +
     labs(x = "Years ahead", y = "Predicted risk", title = title,
-         fill = NULL, color = NULL) +
-    theme_minimal(base_size = 12)
+         fill = NULL, color = NULL, linetype = NULL) +
+    theme_minimal(base_size = 12) +
+    theme(legend.position = "bottom")
 }
-
 plot_waffle <- function(prob, label = "10-year cardiometabolic risk") {
   if (prob < 0.01) {
     return(
