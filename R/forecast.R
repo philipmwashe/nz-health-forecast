@@ -74,17 +74,39 @@ plot_fan_chart <- function(fc, title = "Forecast with 90% uncertainty band") {
 }
 
 plot_waffle <- function(prob, label = "10-year cardiometabolic risk") {
-  grid <- expand.grid(x = 1:10, y = 1:10)[1:100,]
+  if (prob < 0.01) {
+    return(
+      ggplot() +
+        annotate("text", x = 0.5, y = 0.62,
+                 label = sprintf("%.2f%%", prob * 100),
+                 size = 14, fontface = "bold", color = "#c0392b") +
+        annotate("text", x = 0.5, y = 0.38,
+                 label = "Less than 1 in 100\n(too low to show on a 10\u00d710 grid)",
+                 size = 4.5, color = "grey30", lineheight = 1.1) +
+        labs(title = label) +
+        xlim(0, 1) + ylim(0, 1) +
+        theme_void(base_size = 11) +
+        theme(plot.title = element_text(face = "bold", hjust = 0.5))
+    )
+  }
   n_filled <- round(prob * 100)
+  grid <- expand.grid(x = 1:10, y = 10:1)
   grid$status <- ifelse(seq_len(100) <= n_filled, "risk", "clear")
   ggplot(grid, aes(x, y, fill = status)) +
-    geom_tile(color = "white", linewidth = 0.5) +
-    scale_fill_manual(values = c(risk = "#d62728", clear = "#e8e8e8")) +
+    geom_tile(color = "white", linewidth = 0.6) +
+    annotate("rect", xmin = 0.5, xmax = 10.5, ymin = 0.5, ymax = 10.5,
+             fill = NA, color = "grey30", linewidth = 0.8) +
+    scale_fill_manual(values = c(risk = "#c0392b", clear = "#c8c8c8")) +
     coord_fixed() +
-    labs(title = label, subtitle = paste0(n_filled, " of 100 people like you"),
+    labs(title = label,
+         subtitle = sprintf("%.1f%% \u2014 %d of 100 people like you",
+                            prob * 100, n_filled),
          x = NULL, y = NULL) +
     theme_void(base_size = 11) +
-    theme(plot.title = element_text(face = "bold"), legend.position = "none")
+    theme(plot.title = element_text(face = "bold"),
+          plot.subtitle = element_text(color = "grey30"),
+          legend.position = "none",
+          plot.margin = margin(10, 10, 10, 10))
 }
 
 plot_population_position <- function(person, cohort, var = "whtr",

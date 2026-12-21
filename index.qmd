@@ -21,15 +21,23 @@ library(ggplot2)
 library(scales)
 library(viridis)
 library(fmsb)
+library(patchwork)
 
-source("../R/simulate.R")
-source("../R/scores.R")
-source("../R/forecast.R")
+source("R/simulate.R")
+source("R/scores.R")
+source("R/forecast.R")
 
 set.seed(2025)
-cohort  <- compute_scores(simulate_nz_cohort(2000))
-patient <- cohort[42, ]
-fc      <- forecast_person(patient, n_mc = 500)
+cohort <- compute_scores(simulate_nz_cohort(2000))
+
+# Main demo patient: 5th highest 10-year CVD risk (informative, not a fluke outlier)
+patient  <- cohort %>% arrange(desc(cvd_10yr)) %>% slice(5)
+
+# Comparison examples for the waffle panel
+low_risk  <- cohort %>% arrange(cvd_10yr) %>% slice(5)
+high_risk <- cohort %>% arrange(desc(cvd_10yr)) %>% slice(5)
+
+fc <- forecast_person(patient, n_mc = 500)
 ```
 
 ## Multi-domain profile
@@ -48,8 +56,10 @@ plot_fan_chart(fc)
 plot_forecast_heatmap(fc)
 ```
 
-```{r waffle}
-plot_waffle(patient$cvd_10yr)
+```{r waffle, fig.width=10, fig.height=5}
+plot_waffle(low_risk$cvd_10yr,  "Low-risk example (10-year CVD)") +
+  plot_waffle(high_risk$cvd_10yr, "Higher-risk example (10-year CVD)") +
+  plot_layout(ncol = 2)
 ```
 
 ```{r population}
