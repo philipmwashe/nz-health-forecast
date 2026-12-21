@@ -39,18 +39,35 @@ plot_radar <- function(person, cohort, title = "Health profile (NZ cohort percen
                    caxislabels = seq(0,100,25), vlcex = 0.75, title = title)
 }
 
-plot_forecast_heatmap <- function(fc, title = "Forecast risk trajectory") {
+plot_forecast_heatmap <- function(fc,
+                                  title = "Forecast risk trajectory (milestone years)") {
   df <- fc %>%
+    filter(horizon %in% c(1, 5, 10, 15, 20)) %>%
     select(horizon, cvd_med, dm_med) %>%
     pivot_longer(-horizon, names_to = "disease", values_to = "prob") %>%
-    mutate(disease = recode(disease, cvd_med = "Cardiometabolic", dm_med = "Diabetes"))
+    mutate(
+      disease = recode(disease,
+                       cvd_med = "Cardiometabolic",
+                       dm_med  = "Diabetes"
+      ),
+      disease = factor(disease, levels = c("Cardiometabolic", "Diabetes"))
+    )
+  
   ggplot(df, aes(x = factor(horizon), y = disease, fill = prob)) +
-    geom_tile(color = "white", linewidth = 1) +
-    geom_text(aes(label = percent(prob, accuracy = 0.1)), size = 4) +
+    geom_tile(color = "white", linewidth = 1.2) +
+    geom_text(
+      aes(label = percent(prob, accuracy = 1),
+          color = prob < 0.18),
+      size = 4.8, fontface = "bold", show.legend = FALSE
+    ) +
+    scale_color_manual(values = c(`TRUE` = "white", `FALSE` = "black")) +
     scale_fill_viridis(option = "D", labels = percent, name = "Risk") +
     labs(x = "Years ahead", y = NULL, title = title) +
     theme_minimal(base_size = 12) +
-    theme(panel.grid = element_blank())
+    theme(
+      panel.grid = element_blank(),
+      plot.margin = margin(10, 20, 10, 60)   # room for "Cardiometabolic" on left
+    )
 }
 
 plot_fan_chart <- function(fc, title = "Forecast with 90% uncertainty band") {

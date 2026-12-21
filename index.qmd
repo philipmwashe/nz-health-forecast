@@ -55,7 +55,8 @@ plot_radar(patient, cohort, title = sprintf("Health profile — %s", patient$nhi
 plot_fan_chart(fc)
 ```
 
-```{r heatmap}
+
+```{r heatmap, fig.width=8, fig.height=4.5}
 plot_forecast_heatmap(fc)
 ```
 
