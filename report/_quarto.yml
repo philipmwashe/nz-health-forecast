@@ -1,0 +1,16 @@
+project:
+  type: website
+  output-dir: ../docs
+
+website:
+  title: "NZ Health Forecast"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-fold: true

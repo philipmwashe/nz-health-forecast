@@ -1,0 +1,30 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Modular Multi-Domain Health Forecast — NZ Simulation",
+    "section": "",
+    "text": "This report demonstrates a modular, uncertainty-aware health forecast built on simulated New Zealand data."
+  },
+  {
+    "objectID": "index.html#multi-domain-profile",
+    "href": "index.html#multi-domain-profile",
+    "title": "Modular Multi-Domain Health Forecast — NZ Simulation",
+    "section": "Multi-domain profile",
+    "text": "Multi-domain profile\n\n\nCode\nplot_radar(patient, cohort, title = sprintf(\"Health profile — %s\", patient$nhi))"
+  },
+  {
+    "objectID": "index.html#forecast-over-time",
+    "href": "index.html#forecast-over-time",
+    "title": "Modular Multi-Domain Health Forecast — NZ Simulation",
+    "section": "Forecast over time",
+    "text": "Forecast over time\n\n\nCode\nplot_fan_chart(fc)\n\n\n\n\n\n\n\n\n\n\n\nCode\nplot_forecast_heatmap(fc)\n\n\n\n\n\n\n\n\n\n\n\nCode\nplot_waffle(patient$cvd_10yr)\n\n\n\n\n\n\n\n\n\n\n\nCode\nplot_population_position(patient, cohort)"
+  },
+  {
+    "objectID": "index.html#disclaimer",
+    "href": "index.html#disclaimer",
+    "title": "Modular Multi-Domain Health Forecast — NZ Simulation",
+    "section": "Disclaimer",
+    "text": "Disclaimer\nThis is a demonstration only. It is not validated, not a medical device, and not for clinical use."
+  }
+]

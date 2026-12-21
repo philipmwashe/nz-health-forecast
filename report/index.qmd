@@ -1,0 +1,61 @@
+---
+title: "Modular Multi-Domain Health Forecast — NZ Simulation"
+subtitle: "Demonstration only — not a medical device"
+date: today
+format:
+  html:
+    embed-resources: true
+---
+
+This report demonstrates a modular, uncertainty-aware health forecast built on **simulated** New Zealand data.
+
+::: {.callout-warning}
+All data is synthetic. This is not a medical device and must not be used for clinical decisions.
+:::
+
+```{r setup}
+#| include: false
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(scales)
+library(viridis)
+library(fmsb)
+
+source("../R/simulate.R")
+source("../R/scores.R")
+source("../R/forecast.R")
+
+set.seed(2025)
+cohort  <- compute_scores(simulate_nz_cohort(2000))
+patient <- cohort[42, ]
+fc      <- forecast_person(patient, n_mc = 500)
+```
+
+## Multi-domain profile
+
+```{r radar, fig.width=7, fig.height=7}
+plot_radar(patient, cohort, title = sprintf("Health profile — %s", patient$nhi))
+```
+
+## Forecast over time
+
+```{r fan}
+plot_fan_chart(fc)
+```
+
+```{r heatmap}
+plot_forecast_heatmap(fc)
+```
+
+```{r waffle}
+plot_waffle(patient$cvd_10yr)
+```
+
+```{r population}
+plot_population_position(patient, cohort)
+```
+
+## Disclaimer
+
+This is a **demonstration only**. It is not validated, not a medical device, and not for clinical use.

@@ -1,0 +1,12 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+renv/library/
+output/
+*.png
+.quarto/
+_freeze/
+
+/.quarto/
+**/*.quarto_ipynb
